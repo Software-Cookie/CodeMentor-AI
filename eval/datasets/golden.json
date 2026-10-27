@@ -1,0 +1,530 @@
+{
+  "version": 1,
+  "description": "CodeMentor AI golden set: 50 questions over two open-source Java repositories pinned to exact commits. expectedFiles are the files a retriever must surface to answer the question.",
+  "repos": [
+    {
+      "slug": "spring-projects/spring-petclinic",
+      "url": "https://github.com/spring-projects/spring-petclinic",
+      "ref": "500158f732419217507c7656904b8e6aa1bcc0d6"
+    },
+    {
+      "slug": "google/gson",
+      "url": "https://github.com/google/gson",
+      "ref": "57731049da3e415be3d5d34db1ca3b80f3c73810"
+    }
+  ],
+  "examples": [
+    {
+      "id": "pc-01",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How does the application search for owners by last name?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+        "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java"
+      ],
+      "referenceAnswer": "OwnerController.processFindForm strips the last name and calls OwnerRepository.findByLastNameStartingWith with a Pageable (5 per page).",
+      "category": "locate"
+    },
+    {
+      "id": "gs-01",
+      "repo": "google/gson",
+      "question": "How does Gson cache type adapters and handle recursive types while creating them?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/Gson.java"
+      ],
+      "referenceAnswer": "getAdapter checks a ConcurrentMap typeTokenCache and a ThreadLocal map of in-progress calls; recursion is resolved with a FutureTypeAdapter proxy.",
+      "category": "internals"
+    },
+    {
+      "id": "pc-02",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "What validation rules are applied when a new pet is added?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java"
+      ],
+      "referenceAnswer": "PetValidator requires a name (max 30 chars), a type for new pets and a birth date; PetController registers it in initPetBinder.",
+      "category": "logic"
+    },
+    {
+      "id": "gs-02",
+      "repo": "google/gson",
+      "question": "Which strictness modes does Gson support when parsing JSON?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/Strictness.java"
+      ],
+      "referenceAnswer": "Strictness has LENIENT, LEGACY_STRICT and STRICT.",
+      "category": "api"
+    },
+    {
+      "id": "pc-03",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How does the app prevent an owner from having two pets with the same name?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/PetController.java"
+      ],
+      "referenceAnswer": "processCreationForm rejects the name as 'duplicate' if owner.getPet(name, true) already exists and maps DataIntegrityViolationException to the same error.",
+      "category": "logic"
+    },
+    {
+      "id": "gs-03",
+      "repo": "google/gson",
+      "question": "How can I control how JSON numbers are deserialized into Object or Number fields?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/ToNumberPolicy.java"
+      ],
+      "referenceAnswer": "ToNumberPolicy offers DOUBLE, LAZILY_PARSED_NUMBER, LONG_OR_DOUBLE and BIG_DECIMAL.",
+      "category": "api"
+    },
+    {
+      "id": "pc-04",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "Which fields are mandatory for an owner and what format must the telephone number have?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/Owner.java"
+      ],
+      "referenceAnswer": "address, city and telephone are @NotBlank; telephone must match the regex \\d{10} (exactly ten digits).",
+      "category": "model"
+    },
+    {
+      "id": "gs-04",
+      "repo": "google/gson",
+      "question": "How do I serialize long values as JSON strings instead of numbers?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/LongSerializationPolicy.java"
+      ],
+      "referenceAnswer": "Use LongSerializationPolicy.STRING via GsonBuilder.setLongSerializationPolicy; DEFAULT writes numbers.",
+      "category": "api"
+    },
+    {
+      "id": "pc-05",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "What date does a newly created visit get by default?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/Visit.java"
+      ],
+      "referenceAnswer": "The Visit constructor sets date to LocalDate.now().plusDays(1), i.e. tomorrow.",
+      "category": "model"
+    },
+    {
+      "id": "gs-05",
+      "repo": "google/gson",
+      "question": "Which field modifiers are excluded from serialization by default?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/Excluder.java"
+      ],
+      "referenceAnswer": "Excluder's default modifiers are Modifier.TRANSIENT | Modifier.STATIC.",
+      "category": "internals"
+    },
+    {
+      "id": "pc-06",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "Which controller method handles submitting a new visit for a pet?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java"
+      ],
+      "referenceAnswer": "VisitController.processNewVisitForm handles POST /owners/{ownerId}/pets/{petId}/visits/new.",
+      "category": "locate"
+    },
+    {
+      "id": "gs-06",
+      "repo": "google/gson",
+      "question": "How does Gson support API versioning with the @Since and @Until annotations?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/Excluder.java",
+        "gson/src/main/java/com/google/gson/annotations/Since.java"
+      ],
+      "referenceAnswer": "Excluder.isValidVersion compares the configured version (GsonBuilder.setVersion) with @Since/@Until on fields and classes.",
+      "category": "api"
+    },
+    {
+      "id": "pc-07",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How is the list of veterinarians paginated and how many vets are shown per page?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/vet/VetController.java"
+      ],
+      "referenceAnswer": "VetController.findPaginated uses PageRequest.of(page - 1, 5): five vets per page.",
+      "category": "logic"
+    },
+    {
+      "id": "gs-07",
+      "repo": "google/gson",
+      "question": "How does Gson instantiate classes that have no no-args constructor?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/ConstructorConstructor.java",
+        "gson/src/main/java/com/google/gson/internal/UnsafeAllocator.java"
+      ],
+      "referenceAnswer": "ConstructorConstructor falls back to newUnsafeAllocator, which allocates the instance with UnsafeAllocator without calling a constructor.",
+      "category": "internals"
+    },
+    {
+      "id": "pc-08",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How is the list of vets cached?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java",
+        "src/main/java/org/springframework/samples/petclinic/system/CacheConfiguration.java"
+      ],
+      "referenceAnswer": "VetRepository.findAll is annotated @Cacheable(\"vets\"); CacheConfiguration enables caching and creates the 'vets' JCache cache.",
+      "category": "config"
+    },
+    {
+      "id": "gs-08",
+      "repo": "google/gson",
+      "question": "What is the default maximum nesting depth accepted by JsonReader and can it be changed?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/stream/JsonReader.java"
+      ],
+      "referenceAnswer": "DEFAULT_NESTING_LIMIT is 255; setNestingLimit(int) changes it.",
+      "category": "security"
+    },
+    {
+      "id": "pc-09",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "Which URL deliberately throws an exception to demonstrate error handling?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/system/CrashController.java"
+      ],
+      "referenceAnswer": "CrashController maps GET /oups and throws a RuntimeException.",
+      "category": "locate"
+    },
+    {
+      "id": "gs-09",
+      "repo": "google/gson",
+      "question": "How does Gson protect against extremely long numbers when parsing BigDecimal or BigInteger?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/NumberLimits.java"
+      ],
+      "referenceAnswer": "NumberLimits rejects number strings longer than MAX_NUMBER_STRING_LENGTH (10,000 characters).",
+      "category": "security"
+    },
+    {
+      "id": "pc-10",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How can a user switch the user interface language?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/system/WebConfiguration.java"
+      ],
+      "referenceAnswer": "WebConfiguration registers a LocaleChangeInterceptor on the 'lang' parameter and a SessionLocaleResolver defaulting to English.",
+      "category": "config"
+    },
+    {
+      "id": "gs-10",
+      "repo": "google/gson",
+      "question": "Why does JsonObject keep its members in insertion order?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/JsonObject.java",
+        "gson/src/main/java/com/google/gson/internal/LinkedTreeMap.java"
+      ],
+      "referenceAnswer": "JsonObject stores members in a LinkedTreeMap, a tree map with a linked list that preserves insertion order.",
+      "category": "internals"
+    },
+    {
+      "id": "pc-11",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "Which database does the application use by default and how is the schema loaded?",
+      "expectedFiles": [
+        "src/main/resources/application.properties"
+      ],
+      "referenceAnswer": "database=h2; spring.sql.init schema/data locations point to db/${database}/schema.sql and data.sql.",
+      "category": "config"
+    },
+    {
+      "id": "gs-11",
+      "repo": "google/gson",
+      "question": "How do I create a TypeToken for a parameterized type such as Map<String, Integer> at runtime?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/reflect/TypeToken.java"
+      ],
+      "referenceAnswer": "Use TypeToken.getParameterized(Map.class, String.class, Integer.class).",
+      "category": "api"
+    },
+    {
+      "id": "pc-12",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How do I configure the application to use MySQL instead of H2?",
+      "expectedFiles": [
+        "src/main/resources/application-mysql.properties"
+      ],
+      "referenceAnswer": "Activate the mysql profile; application-mysql.properties sets database=mysql and the MySQL datasource settings.",
+      "category": "config"
+    },
+    {
+      "id": "gs-12",
+      "repo": "google/gson",
+      "question": "How can enum constants be given custom names in JSON?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/bind/EnumTypeAdapter.java",
+        "gson/src/main/java/com/google/gson/annotations/SerializedName.java"
+      ],
+      "referenceAnswer": "EnumTypeAdapter reads @SerializedName (and alternate names) on each enum constant.",
+      "category": "api"
+    },
+    {
+      "id": "pc-13",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How are pet types converted from the form text into PetType objects?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/PetTypeFormatter.java"
+      ],
+      "referenceAnswer": "PetTypeFormatter.parse returns the pet type whose name equals the text, otherwise throws ParseException.",
+      "category": "logic"
+    },
+    {
+      "id": "gs-13",
+      "repo": "google/gson",
+      "question": "Why does Gson escape characters like < and > in JSON output and how can I turn that off?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/stream/JsonWriter.java",
+        "gson/src/main/java/com/google/gson/GsonBuilder.java"
+      ],
+      "referenceAnswer": "JsonWriter uses HTML_SAFE_REPLACEMENT_CHARS when htmlSafe is on; GsonBuilder.disableHtmlEscaping() turns it off.",
+      "category": "api"
+    },
+    {
+      "id": "pc-14",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "Which fields do owners and vets inherit from a common person class?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/model/Person.java"
+      ],
+      "referenceAnswer": "Person defines firstName and lastName (@NotBlank, max 30) and extends BaseEntity.",
+      "category": "model"
+    },
+    {
+      "id": "gs-14",
+      "repo": "google/gson",
+      "question": "How are maps with complex (non-string) keys serialized?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/bind/MapTypeAdapterFactory.java"
+      ],
+      "referenceAnswer": "With complexMapKeySerialization, maps whose keys serialize to objects/arrays are written as arrays of [key, value] pairs; otherwise keys use their string form.",
+      "category": "internals"
+    },
+    {
+      "id": "pc-15",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How does an entity know whether it has not been saved yet?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java"
+      ],
+      "referenceAnswer": "BaseEntity.isNew() returns true when the generated id is null.",
+      "category": "model"
+    },
+    {
+      "id": "gs-15",
+      "repo": "google/gson",
+      "question": "How do the FieldNamingPolicy options translate Java field names?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/FieldNamingPolicy.java"
+      ],
+      "referenceAnswer": "Policies such as UPPER_CAMEL_CASE and LOWER_CASE_WITH_UNDERSCORES use the upperCaseFirstLetter and separateCamelCase helpers.",
+      "category": "api"
+    },
+    {
+      "id": "pc-16",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "What stops a malicious form submission from overwriting the entity id?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java",
+        "src/main/java/org/springframework/samples/petclinic/owner/PetController.java"
+      ],
+      "referenceAnswer": "@InitBinder methods call dataBinder.setDisallowedFields(\"id\", \"*.id\").",
+      "category": "security"
+    },
+    {
+      "id": "gs-16",
+      "repo": "google/gson",
+      "question": "How does Gson parse ISO 8601 date strings?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/bind/util/ISO8601Utils.java",
+        "gson/src/main/java/com/google/gson/internal/bind/DefaultDateTypeAdapter.java"
+      ],
+      "referenceAnswer": "DefaultDateTypeAdapter tries its date formats and falls back to ISO8601Utils.parse.",
+      "category": "internals"
+    },
+    {
+      "id": "pc-17",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How are a vet's specialties stored and returned in sorted order?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/vet/Vet.java"
+      ],
+      "referenceAnswer": "Vet has an EAGER @ManyToMany Set<Specialty> via vet_specialties; getSpecialties sorts them by name.",
+      "category": "model"
+    },
+    {
+      "id": "gs-17",
+      "repo": "google/gson",
+      "question": "Which built-in reflection access filters can block reflection on platform classes?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/ReflectionAccessFilter.java"
+      ],
+      "referenceAnswer": "BLOCK_INACCESSIBLE_JAVA, BLOCK_ALL_JAVA, BLOCK_ALL_ANDROID and BLOCK_ALL_PLATFORM.",
+      "category": "security"
+    },
+    {
+      "id": "pc-18",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "What happens when a request refers to an owner id that does not exist?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java"
+      ],
+      "referenceAnswer": "findOwner throws IllegalArgumentException('Owner not found with id ...').",
+      "category": "errors"
+    },
+    {
+      "id": "gs-18",
+      "repo": "google/gson",
+      "question": "How do I parse a JSON string into a JsonElement tree?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/JsonParser.java"
+      ],
+      "referenceAnswer": "Use JsonParser.parseString(json), or parseReader for a Reader/JsonReader.",
+      "category": "api"
+    },
+    {
+      "id": "pc-19",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "Where are the owners and pets tables defined for the default H2 database?",
+      "expectedFiles": [
+        "src/main/resources/db/h2/schema.sql"
+      ],
+      "referenceAnswer": "db/h2/schema.sql creates the owners, pets, types, visits, vets and specialties tables.",
+      "category": "config"
+    },
+    {
+      "id": "gs-19",
+      "repo": "google/gson",
+      "question": "What error does Gson raise when a class declares two fields with the same JSON name?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/bind/ReflectiveTypeAdapterFactory.java"
+      ],
+      "referenceAnswer": "ReflectiveTypeAdapterFactory throws IllegalArgumentException 'Class ... declares multiple JSON fields named ...'.",
+      "category": "errors"
+    },
+    {
+      "id": "pc-20",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How are the visits of a pet loaded and in what order?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/Pet.java"
+      ],
+      "referenceAnswer": "Pet has an EAGER @OneToMany Set<Visit> joined on pet_id with @OrderBy(\"date ASC\").",
+      "category": "model"
+    },
+    {
+      "id": "gs-20",
+      "repo": "google/gson",
+      "question": "Why do I get the error 'TypeToken must be created with a type argument'?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/reflect/TypeToken.java",
+        "Troubleshooting.md"
+      ],
+      "referenceAnswer": "The TypeToken subclass has no type argument (raw usage or generic signature removed by R8/ProGuard); Troubleshooting.md explains the fix.",
+      "category": "errors"
+    },
+    {
+      "id": "pc-21",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How is the list of vets exposed as JSON or XML for API clients?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/vet/VetController.java",
+        "src/main/java/org/springframework/samples/petclinic/vet/Vets.java"
+      ],
+      "referenceAnswer": "GET /vets returns a @ResponseBody Vets wrapper filled from vetRepository.findAll().",
+      "category": "api"
+    },
+    {
+      "id": "gs-21",
+      "repo": "google/gson",
+      "question": "Why is an integral JSON number deserialized as a double when the target type is Object?",
+      "expectedFiles": [
+        "Troubleshooting.md",
+        "gson/src/main/java/com/google/gson/internal/bind/ObjectTypeAdapter.java"
+      ],
+      "referenceAnswer": "ObjectTypeAdapter uses ToNumberPolicy.DOUBLE by default; use setObjectToNumberStrategy(ToNumberPolicy.LONG_OR_DOUBLE).",
+      "category": "errors"
+    },
+    {
+      "id": "pc-22",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "Which resources and classes are registered as runtime hints for native images?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/PetClinicRuntimeHints.java"
+      ],
+      "referenceAnswer": "PetClinicRuntimeHints registers db/*, db/*/*, messages/* and mysql-default-conf resources and serialization for BaseEntity, Person and Vet.",
+      "category": "config"
+    },
+    {
+      "id": "gs-22",
+      "repo": "google/gson",
+      "question": "How does the @JsonAdapter annotation select a custom type adapter?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/bind/JsonAdapterAnnotationTypeAdapterFactory.java"
+      ],
+      "referenceAnswer": "JsonAdapterAnnotationTypeAdapterFactory instantiates the TypeAdapter, TypeAdapterFactory, JsonSerializer or JsonDeserializer referenced by @JsonAdapter.",
+      "category": "internals"
+    },
+    {
+      "id": "pc-23",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How is a pet's birth date validated so it cannot be in the future?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/PetController.java"
+      ],
+      "referenceAnswer": "processCreationForm/processUpdateForm reject birthDate with typeMismatch.birthDate if it is after LocalDate.now().",
+      "category": "logic"
+    },
+    {
+      "id": "gs-23",
+      "repo": "google/gson",
+      "question": "How can Gson read a JsonElement tree through the streaming JsonReader API?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java"
+      ],
+      "referenceAnswer": "JsonTreeReader is a JsonReader that walks a JsonElement tree using a stack.",
+      "category": "internals"
+    },
+    {
+      "id": "pc-24",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "Where is the sample data with the demo owners inserted for H2?",
+      "expectedFiles": [
+        "src/main/resources/db/h2/data.sql"
+      ],
+      "referenceAnswer": "db/h2/data.sql inserts vets, specialties, types, owners, pets and visits.",
+      "category": "config"
+    },
+    {
+      "id": "gs-24",
+      "repo": "google/gson",
+      "question": "How do I make Gson include fields with null values in the JSON output?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/GsonBuilder.java"
+      ],
+      "referenceAnswer": "Call GsonBuilder.serializeNulls(); by default null fields are omitted.",
+      "category": "api"
+    },
+    {
+      "id": "pc-25",
+      "repo": "spring-projects/spring-petclinic",
+      "question": "How are pet types listed and in which order?",
+      "expectedFiles": [
+        "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java"
+      ],
+      "referenceAnswer": "PetTypeRepository.findPetTypes uses the JPQL query SELECT ptype FROM PetType ptype ORDER BY ptype.name.",
+      "category": "locate"
+    },
+    {
+      "id": "gs-25",
+      "repo": "google/gson",
+      "question": "How are troubleshooting links added to Gson's exception messages?",
+      "expectedFiles": [
+        "gson/src/main/java/com/google/gson/internal/TroubleshootingGuide.java"
+      ],
+      "referenceAnswer": "TroubleshootingGuide.createUrl(id) builds a link to Troubleshooting.md with the given anchor.",
+      "category": "internals"
+    }
+  ]
+}
