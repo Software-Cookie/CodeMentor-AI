@@ -1,0 +1,37 @@
+# Integration-test profile: Postgres comes from Testcontainers, the LLM and GitHub from WireMock,
+# embeddings from a deterministic hashing model, cache/rate limiter in memory. No network access needed.
+app:
+  embedding:
+    provider: test
+  redis:
+    enabled: false
+  retrieval:
+    reranker: none
+    multi-query-enabled: false
+  llm:
+    order: [ollama]
+    max-retries: 1
+    initial-backoff: 1ms
+    max-backoff: 2ms
+    cooldown: 1ms
+  demo:
+    enabled: false
+  rate-limit:
+    llm:
+      capacity: 1000
+      refill-per-minute: 1000
+    auth:
+      capacity: 1000
+      refill-per-minute: 1000
+  security:
+    jwt-secret: integration-test-secret-0123456789abcdef
+    admin-emails: admin@test.dev
+  github:
+    token: ""
+  eval:
+    results-path: build/test-eval/results.json
+
+management:
+  health:
+    redis:
+      enabled: false
