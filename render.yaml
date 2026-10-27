@@ -1,0 +1,40 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec): one free Docker web service for the backend.
+# Database (Neon/Supabase) and Redis (Upstash) are external free services; set their URLs as secrets in Render.
+services:
+  - type: web
+    name: codementor-ai-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health/readiness
+    autoDeploy: false            # deploys are triggered by .github/workflows/deploy.yml after CI passes
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: gemini,prod
+      - key: DATABASE_URL        # jdbc:postgresql://<host>/<db>?sslmode=require
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: REDIS_URL           # rediss://default:<password>@<host>:6379 (Upstash)
+        sync: false
+      - key: REDIS_ENABLED
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS  # https://codementor-ai.pages.dev
+        sync: false
+      - key: DAILY_LLM_REQUESTS
+        value: "100"
+      - key: DB_POOL_SIZE
+        value: "4"

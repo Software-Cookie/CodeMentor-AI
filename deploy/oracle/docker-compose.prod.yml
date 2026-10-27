@@ -1,0 +1,83 @@
+# Self-hosted production stack for an Oracle Cloud "Always Free" VM (Ampere A1: up to 4 OCPU / 24 GB RAM, free).
+# Everything on one VM: Postgres+pgvector, Redis, Ollama (optional local LLM), backend, and Caddy for automatic HTTPS.
+#   cp .env.example .env   (fill in values)   then:   docker compose -f docker-compose.prod.yml up -d
+name: codementor-prod
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    # Docker's default 64 MB /dev/shm is too small for Postgres parallel workers and pgvector index maintenance.
+    shm_size: 256mb
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: codementor
+      POSTGRES_USER: codementor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codementor"]
+      interval: 10s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redisdata:/data
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+
+  backend:
+    image: ${BACKEND_IMAGE:-ghcr.io/your-github-user/codementor-ai-backend:latest}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      SPRING_PROFILES_ACTIVE: ${LLM_PROFILE:-gemini},prod
+      LLM_ORDER: ${LLM_ORDER:-gemini,groq}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/codementor
+      DATABASE_USER: codementor
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: redis://redis:6379
+      REDIS_ENABLED: "true"
+      OLLAMA_BASE_URL: http://ollama:11434
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?set CORS_ALLOWED_ORIGINS in .env}
+      RERANKER: ${RERANKER:-cross-encoder}   # the VM has enough CPU for the local cross-encoder
+      # The VM has more RAM than Render: give the JVM more heap.
+      JAVA_OPTS: "-Xmx1g -XX:+UseG1GC -XX:MaxMetaspaceSize=192m -XX:+ExitOnOutOfMemoryError -Djava.io.tmpdir=/tmp/codementor"
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env, e.g. codementor.duckdns.org}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  redisdata:
+  ollama:
+  caddy_data:
+  caddy_config:

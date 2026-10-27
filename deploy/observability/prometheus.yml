@@ -1,0 +1,11 @@
+# Prometheus scrape config for the local observability stack (docker compose --profile observability up -d).
+# Two targets: the backend container (compose "app" profile) and a backend running on the host (./gradlew bootRun
+# or java -jar). Whichever is not running simply shows as DOWN. Requires PUBLIC_METRICS=true on the backend.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: codementor-backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["backend:8088", "host.docker.internal:8088"]

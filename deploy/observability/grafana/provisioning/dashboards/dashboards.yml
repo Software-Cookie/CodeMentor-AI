@@ -1,0 +1,8 @@
+# Grafana dashboard provisioning: loads every JSON file from /var/lib/grafana/dashboards.
+apiVersion: 1
+providers:
+  - name: codementor
+    folder: CodeMentor AI
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,14 @@
+# Caddy reverse proxy: automatic HTTPS (Let's Encrypt) for the DuckDNS domain, forwarding to the backend.
+# flush_interval -1 disables response buffering so Server-Sent Events (token streaming) reach the browser immediately.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy backend:8088 {
+		flush_interval -1
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+}
