@@ -1,0 +1,243 @@
+# CodeMentor AI - base configuration. Every tunable lives here with a safe default.
+# Secrets are NEVER written here: they come from environment variables (GEMINI_API_KEY, GROQ_API_KEY, JWT_SECRET, ...).
+# Profiles: gemini | groq | ollama choose the LLM fallback order; prod hardens settings; eval runs the harness.
+spring:
+  application:
+    name: codementor-ai
+  profiles:
+    default: ollama
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/codementor}
+    username: ${DATABASE_USER:codementor}
+    password: ${DATABASE_PASSWORD:codementor}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:8}
+      connection-timeout: 10000
+      # Proxies/NAT (Docker Desktop, cloud load balancers, Neon) drop idle TCP connections; keepalive pings and a
+      # max lifetime below their idle timeouts keep pooled connections valid during long LLM calls.
+      keepalive-time: 60000
+      max-lifetime: 600000
+  flyway:
+    enabled: true
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6380}
+      timeout: 2s
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 60MB
+  mvc:
+    async:
+      request-timeout: 180s
+  jackson:
+    default-property-inclusion: non_null
+  ai:
+    mcp:
+      server:
+        name: codementor-ai
+        version: 1.0.0
+        type: SYNC
+        protocol: STREAMABLE
+        instructions: >-
+          CodeMentor AI exposes read-only tools over indexed GitHub repositories. Call listRepositories first,
+          then searchCode / readFile / grepSymbol / listDirectory / gitLog / explainStackTrace with repo=owner/name.
+        streamable-http:
+          mcp-endpoint: /mcp
+        # Tools are registered as a ToolCallbackProvider bean (McpConfig), so annotation scanning is not needed.
+        annotation-scanner:
+          enabled: false
+
+server:
+  port: ${PORT:8088}
+  shutdown: graceful
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+  health:
+    redis:
+      enabled: ${REDIS_ENABLED:true}
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLE:0.1}
+  # Trace export: set MANAGEMENT_OTLP_TRACING_ENDPOINT (e.g. http://localhost:4318/v1/traces) to enable OTLP.
+  metrics:
+    tags:
+      application: codementor-ai
+
+logging:
+  level:
+    root: INFO
+    dev.codementor: INFO
+    org.springframework.ai: WARN
+    # OpenAiChatModel warns on every blocking call that stream usage options are dropped; that is expected here.
+    org.springframework.ai.openai.OpenAiChatModel: ERROR
+
+app:
+  llm:
+    order: [ollama, groq, gemini]
+    max-retries: 2
+    initial-backoff: 500ms
+    max-backoff: 4s
+    request-timeout: 90s
+    cooldown: 30s
+    providers:
+      gemini:
+        base-url: https://generativelanguage.googleapis.com/v1beta/openai
+        completions-path: /chat/completions
+        api-key: ${GEMINI_API_KEY:}
+        model: ${GEMINI_MODEL:gemini-2.5-flash}
+        requires-key: true
+        temperature: 0.1
+        max-tokens: 1500
+        input-price-per-million: 0.30
+        output-price-per-million: 2.50
+      groq:
+        base-url: https://api.groq.com/openai
+        completions-path: /v1/chat/completions
+        api-key: ${GROQ_API_KEY:}
+        model: ${GROQ_MODEL:llama-3.3-70b-versatile}
+        requires-key: true
+        temperature: 0.1
+        max-tokens: 1500
+        input-price-per-million: 0.59
+        output-price-per-million: 0.79
+      ollama:
+        base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+        completions-path: /v1/chat/completions
+        api-key: ""
+        model: ${OLLAMA_MODEL:qwen3:4b-instruct}
+        requires-key: false
+        temperature: 0.1
+        max-tokens: 900
+        input-price-per-million: 0.0
+        output-price-per-million: 0.0
+
+  embedding:
+    provider: onnx
+    # Blank = Spring AI defaults (all-MiniLM-L6-v2 fp32). The Docker image points these at pre-downloaded files.
+    model-uri: ${EMBEDDING_MODEL_URI:}
+    tokenizer-uri: ${EMBEDDING_TOKENIZER_URI:}
+    cache-dir: ${MODEL_CACHE_DIR:${java.io.tmpdir}/codementor-models}
+    dimensions: 384
+    batch-size: 32
+    max-tokens: 256
+
+  ingestion:
+    max-concurrent-jobs: 2
+    max-files: 4000
+    max-file-bytes: 262144        # 256 KB per file
+    max-archive-bytes: 104857600  # 100 MB zipball
+    max-total-bytes: 209715200    # 200 MB uncompressed
+    code-max-tokens: 450
+    code-overlap: 0.15
+    doc-target-tokens: 600
+    doc-min-tokens: 400
+    doc-max-tokens: 800
+    doc-overlap: 0.12
+    skip-directories: [.git, .github, .idea, .vscode, node_modules, target, build, dist, out, vendor, __pycache__, .gradle, .mvn, coverage, .next]
+
+  github:
+    api-url: ${GITHUB_API_URL:https://api.github.com}
+    token: ${GITHUB_TOKEN:}
+    timeout: 20s
+
+  retrieval:
+    vector-candidates: 30
+    keyword-candidates: 30
+    rrf-k: 60
+    rerank-candidates: 30
+    final-top-k: 8
+    max-chunks-per-file: 2      # diversity: at most 2 chunks of the same file in the final context
+    test-file-penalty: 0.5      # test files score x0.5 unless the question is about tests
+    hnsw-ef-search: 100
+    hnsw-iterative-scan: relaxed_order
+    reranker: ${RERANKER:cross-encoder}   # cross-encoder | llm | none
+    rerank-blend: ${RERANK_BLEND:true}    # true = RRF(first-stage order, re-ranker order); false = re-ranker order only
+    multi-query-enabled: ${MULTI_QUERY:false}
+    multi-query-count: 2
+    cross-encoder:
+      model-uri: ${CROSS_ENCODER_MODEL_URI:https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/resolve/main/onnx/model.onnx}
+      tokenizer-uri: ${CROSS_ENCODER_TOKENIZER_URI:https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2/resolve/main/tokenizer.json}
+      cache-dir: ${MODEL_CACHE_DIR:${java.io.tmpdir}/codementor-models}
+      max-length: 256             # ADR-004: 256 beat 512 on recall@5 (0.82 vs 0.81) at 2.4x lower latency
+      batch-size: 8
+
+  chat:
+    memory-window: 6
+    summarize-after: 10
+    max-question-chars: 2000
+    # Budget for retrieved context sent to the LLM. Small local models (Ollama default 4096-token window) need
+    # a small budget; the gemini/groq profiles raise it. Lowest-ranked chunks are dropped first.
+    max-context-tokens: ${MAX_CONTEXT_TOKENS:2000}
+    stream-timeout: 180s
+
+  agent:
+    max-steps: 8
+    max-tokens: 60000
+    max-tool-result-chars: 6000
+    read-file-max-lines: 150
+    # When the agent's conversation grows beyond this many characters, the oldest tool outputs are elided.
+    max-context-chars: ${AGENT_MAX_CONTEXT_CHARS:10000}
+
+  cache:
+    enabled: true
+    similarity-threshold: 0.95
+    max-entries-per-repo: 300
+    ttl: 24h
+
+  guardrails:
+    block-user-input-score: 0.85
+    quarantine-context-score: 0.8
+
+  security:
+    jwt-secret: ${JWT_SECRET:}
+    require-jwt-secret: false
+    issuer: codementor-ai
+    token-ttl: 12h
+    mcp-token-ttl: 30d
+    admin-emails: ${ADMIN_EMAILS:}
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    public-metrics: ${PUBLIC_METRICS:false}
+
+  rate-limit:
+    enabled: true
+    llm:
+      capacity: 10
+      refill-per-minute: 10
+    auth:
+      capacity: 10
+      refill-per-minute: 5
+    daily-llm-requests: ${DAILY_LLM_REQUESTS:200}
+
+  redis:
+    enabled: ${REDIS_ENABLED:true}
+
+  demo:
+    enabled: ${DEMO_MODE:false}
+    repo-url: ${DEMO_REPO_URL:https://github.com/spring-projects/spring-petclinic}
+    ref: ${DEMO_REPO_REF:}
+
+  eval:
+    dataset-path: ${EVAL_DATASET:eval/datasets/golden.json}
+    baseline-path: ${EVAL_BASELINE:eval/baseline.json}
+    report-path: ${EVAL_REPORT:docs/eval/report.md}
+    results-path: ${EVAL_RESULTS:docs/eval/results.json}
+    max-recall-drop: 0.05

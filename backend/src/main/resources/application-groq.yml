@@ -1,0 +1,8 @@
+# Groq first (free tier, very fast inference), then Gemini, then local Ollama.
+app:
+  llm:
+    order: [groq, gemini, ollama]
+  chat:
+    max-context-tokens: ${MAX_CONTEXT_TOKENS:6000}   # large context windows: send more evidence
+  agent:
+    max-context-chars: ${AGENT_MAX_CONTEXT_CHARS:60000}

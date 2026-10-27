@@ -1,0 +1,9 @@
+# Fully local first (no API key, no quota), with cloud providers as fallback when their keys are set.
+app:
+  llm:
+    order: [ollama, groq, gemini]
+    # A local model may need minutes to load into (GPU) memory on the first call after being idle.
+    request-timeout: 300s
+  agent:
+    max-tool-result-chars: 2500   # keep each tool result small for a 4k-token local context window
+    read-file-max-lines: 80

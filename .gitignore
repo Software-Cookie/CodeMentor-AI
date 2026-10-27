@@ -1,0 +1,25 @@
+# Build outputs (bin/ is created by IDE Java extensions)
+build/
+**/build/
+.gradle/
+out/
+bin/
+**/bin/
+frontend/dist/
+frontend/node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Secrets and local env files (never commit keys)
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+# Evaluation harness profile (./gradlew eval). No web server, in-memory cache/rate limiter (fresh each run,
+# so cached-vs-uncached latency is measured honestly), demo seeding off.
+spring:
+  main:
+    banner-mode: off
+app:
+  redis:
+    enabled: false
+  demo:
+    enabled: false
+  rate-limit:
+    enabled: false
+management:
+  health:
+    redis:
+      enabled: false

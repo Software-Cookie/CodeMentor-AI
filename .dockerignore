@@ -1,0 +1,12 @@
+# Keep the Docker build context small and free of secrets.
+**/build
+**/node_modules
+**/.gradle
+.git
+.idea
+.vscode
+*.log
+.env
+.env.*
+frontend/dist
+docs/guide/*.pdf

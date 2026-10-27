@@ -1,0 +1,35 @@
+# Production hardening (Render / Oracle VM). List it LAST so it wins: SPRING_PROFILES_ACTIVE=gemini,prod
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}   # Neon/Supabase free tiers limit connections
+
+app:
+  llm:
+    # No local Ollama on a 512 MB free instance: cloud providers only (override with LLM_ORDER if self-hosting).
+    order: ${LLM_ORDER:gemini,groq}
+  security:
+    require-jwt-secret: true
+  embedding:
+    # ONNX Runtime keeps its peak activation memory: batch 32 (and even 8) x 256 tokens exceeded a 512 MB container;
+    # batch 2 peaked at 368 MB during a full spring-petclinic ingestion (ADR-007).
+    batch-size: 2
+  ingestion:
+    max-concurrent-jobs: 1
+    max-files: 2500
+  retrieval:
+    # ADR-004: on a shared 0.1-CPU free instance the cross-encoder adds many seconds per query while hybrid
+    # retrieval alone already scores recall@5 = 0.84; enable with RERANKER=cross-encoder on stronger hardware.
+    reranker: ${RERANKER:none}
+    cross-encoder:
+      batch-size: 4
+  chat:
+    max-context-tokens: ${MAX_CONTEXT_TOKENS:6000}
+  agent:
+    max-context-chars: ${AGENT_MAX_CONTEXT_CHARS:60000}
+  demo:
+    enabled: ${DEMO_MODE:true}
+
+logging:
+  level:
+    dev.codementor: INFO
