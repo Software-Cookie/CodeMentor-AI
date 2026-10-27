@@ -1,0 +1,55 @@
+/* Tailwind v4 entry + a small design-token layer (light/dark aware). */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe7ff;
+  --color-brand-500: #3b6cf6;
+  --color-brand-600: #2a56d6;
+  --color-brand-700: #2145ad;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    @apply bg-slate-950 text-slate-100;
+  }
+}
+
+/* Markdown answers */
+.prose-answer p {
+  @apply my-2 leading-relaxed;
+}
+.prose-answer ul {
+  @apply my-2 list-disc pl-6;
+}
+.prose-answer ol {
+  @apply my-2 list-decimal pl-6;
+}
+.prose-answer code {
+  @apply rounded bg-slate-200/70 px-1 py-0.5 font-mono text-[0.85em] dark:bg-slate-800;
+}
+.prose-answer pre {
+  @apply my-3 overflow-x-auto rounded-lg bg-slate-900 p-3 text-slate-100;
+}
+.prose-answer pre code {
+  @apply bg-transparent p-0 text-slate-100;
+}
+.prose-answer table {
+  @apply my-2 border-collapse text-sm;
+}
+.prose-answer th,
+.prose-answer td {
+  @apply border border-slate-300 px-2 py-1 dark:border-slate-700;
+}
