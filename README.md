@@ -1,4 +1,21 @@
-# CodeMentor AI
+<div align="center">
+
+<img src=".github/assets/banner.svg" alt="CodeMentor AI: ask any codebase a question, get answers with verified citations" width="100%">
+
+<br>
+
+![Java 21](https://img.shields.io/badge/Java_21-1e1b4b?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring AI 1.1](https://img.shields.io/badge/Spring_AI_1.1-1e1b4b?style=for-the-badge&logo=spring&logoColor=6DB33F)
+![pgvector](https://img.shields.io/badge/pgvector-1e1b4b?style=for-the-badge&logo=postgresql&logoColor=4169E1)
+![MCP server](https://img.shields.io/badge/MCP_server-1e1b4b?style=for-the-badge&logo=anthropic&logoColor=white)
+![React](https://img.shields.io/badge/React-1e1b4b?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Recall@10 0.90](https://img.shields.io/badge/Recall@10_0.90-22d3ee?style=for-the-badge)
+
+**[Results](#results-golden-set-50-questions-over-spring-petclinic-and-googlegson-pinned-commits) · [Features](#features) · [Quick start](#quick-start) · [MCP](#connect-an-mcp-client) · [Deploy](#deploy-for-0) · [Docs](#documentation)**
+
+</div>
+
+<br>
 
 **Ask questions about any codebase and get grounded answers with verified `[file:Lstart-Lend]` citations.**
 An agentic RAG platform in Java 21 / Spring Boot 3.5 / Spring AI 1.1 that indexes a public GitHub repository or
@@ -47,7 +64,17 @@ Full report: [docs/eval/report.md](docs/eval/report.md). How the numbers moved f
 - **UI:** React + Vite + TypeScript + Tailwind: repository manager, streaming chat with a citations panel, agent
   trace viewer, evaluation dashboard.
 
-## Quick start (local, free)
+## Quick start
+
+**You need:** JDK 21, Docker, Node.js 20+, and either [Ollama](https://ollama.com) (fully local) or a free Gemini or
+Groq API key.
+
+```bash
+git clone https://github.com/Software-Cookie/CodeMentor-AI.git
+cd CodeMentor-AI
+```
+
+Then start the databases, the API and the UI (Windows PowerShell shown):
 
 ```powershell
 docker compose up -d                                   # Postgres+pgvector :5433, Redis :6380
@@ -104,3 +131,10 @@ VM with Docker Compose and Caddy. Step-by-step: [deploy/README.md](deploy/README
 Java 21, Spring Boot 3.5.16, Spring AI 1.1.8, Spring Security (OAuth2 resource server, JWT), JDBC + Flyway,
 PostgreSQL 16 + pgvector, Redis, JavaParser, Apache Tika, ONNX Runtime, Micrometer + OpenTelemetry, JUnit 5,
 Testcontainers, WireMock, React 19, Vite 7, TypeScript 5.9, Tailwind 4, Docker, GitHub Actions.
+
+
+<div align="center">
+<br>
+<img src=".github/assets/footer.svg" width="100%" alt="">
+<sub>Built by <a href="https://github.com/Software-Cookie">Sivaprasad Pearlapaati</a> · <a href="https://sivaprasad.live">sivaprasad.live</a></sub>
+</div>
